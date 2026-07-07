@@ -35,24 +35,18 @@ describe("TodoApp", () => {
     expect(screen.getByText("할 일이 없습니다.")).toBeInTheDocument()
   })
 
-  it("3. 체크박스를 클릭하면 완료 표시되고 완료 섹션으로 이동한다", async () => {
+  it("3. 체크박스를 클릭하면 완료 표시(strikethrough)되고 (기본 필터=전체) 목록에 남아있다", async () => {
     const user = userEvent.setup()
     await renderApp()
 
     await user.type(screen.getByLabelText("새 할 일"), "운동하기{Enter}")
     await user.click(screen.getByRole("checkbox", { name: "완료로 표시" }))
 
-    // active 목록에서는 사라진다
-    expect(screen.getByText("할 일이 없습니다.")).toBeInTheDocument()
-
-    // 완료 섹션 트리거에 개수가 반영된다
-    const trigger = screen.getByRole("button", { name: "완료 (1)" })
-    expect(trigger).toBeInTheDocument()
-
-    // 펼쳐서 strike 처리(line-through)와 텍스트를 확인한다
-    await user.click(trigger)
     const completedText = await screen.findByText("운동하기")
     expect(completedText).toHaveClass("line-through")
+    expect(
+      screen.getByRole("checkbox", { name: "완료 취소" })
+    ).toBeInTheDocument()
   })
 
   it("4. 삭제 버튼을 클릭하고 확인하면 해당 항목이 제거된다", async () => {
@@ -69,29 +63,6 @@ describe("TodoApp", () => {
       expect(screen.queryByText("설거지")).not.toBeInTheDocument()
     )
     expect(screen.getByText("할 일이 없습니다.")).toBeInTheDocument()
-  })
-
-  it("5. 완료 섹션을 클릭하면 collapse/expand가 토글된다", async () => {
-    const user = userEvent.setup()
-    await renderApp()
-
-    await user.type(screen.getByLabelText("새 할 일"), "책 읽기{Enter}")
-    await user.click(screen.getByRole("checkbox", { name: "완료로 표시" }))
-
-    // 기본 상태: 접힘 (완료 항목 텍스트는 DOM에 없음)
-    expect(screen.queryByText("책 읽기")).not.toBeInTheDocument()
-
-    const trigger = screen.getByRole("button", { name: "완료 (1)" })
-
-    // expand
-    await user.click(trigger)
-    expect(await screen.findByText("책 읽기")).toBeInTheDocument()
-
-    // collapse
-    await user.click(trigger)
-    await waitFor(() =>
-      expect(screen.queryByText("책 읽기")).not.toBeInTheDocument()
-    )
   })
 
   it("6. 새로고침(재마운트) 후에도 기존 목록이 유지된다", async () => {
@@ -156,5 +127,128 @@ describe("TodoApp", () => {
     const listItem = itemText.closest("li")
     expect(listItem).not.toBeNull()
     expect(within(listItem as HTMLElement).getByText("보통")).toBeInTheDocument()
+  })
+
+  it("10. '전체' 필터를 선택하면 완료/미완료 상관없이 모든 항목이 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["할일1", "할일2", "할일3", "완료1", "완료2"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+    for (const text of ["완료1", "완료2"]) {
+      const item = screen.getByText(text).closest("li") as HTMLElement
+      await user.click(within(item).getByRole("checkbox", { name: "완료로 표시" }))
+    }
+
+    await user.click(screen.getByRole("button", { name: "전체" }))
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(5)
+  })
+
+  it("11. '진행중' 필터를 선택하면 미완료 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["할일1", "할일2", "할일3", "완료1", "완료2"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+    for (const text of ["완료1", "완료2"]) {
+      const item = screen.getByText(text).closest("li") as HTMLElement
+      await user.click(within(item).getByRole("checkbox", { name: "완료로 표시" }))
+    }
+
+    await user.click(screen.getByRole("button", { name: "진행중" }))
+
+    const items = screen.getAllByRole("listitem")
+    expect(items).toHaveLength(3)
+    for (const item of items) {
+      expect(
+        within(item).getByRole("checkbox", { name: "완료로 표시" })
+      ).toBeInTheDocument()
+    }
+  })
+
+  it("12. '완료' 필터를 선택하면 완료 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["할일1", "할일2", "할일3", "완료1", "완료2"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+    for (const text of ["완료1", "완료2"]) {
+      const item = screen.getByText(text).closest("li") as HTMLElement
+      await user.click(within(item).getByRole("checkbox", { name: "완료로 표시" }))
+    }
+
+    await user.click(screen.getByRole("button", { name: "완료" }))
+
+    const items = screen.getAllByRole("listitem")
+    expect(items).toHaveLength(2)
+    for (const item of items) {
+      expect(
+        within(item).getByRole("checkbox", { name: "완료 취소" })
+      ).toBeInTheDocument()
+    }
+  })
+
+  it("13. Todo가 0개일 때 '진행중' 필터를 선택하면 안내 메시지가 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.click(screen.getByRole("button", { name: "진행중" }))
+
+    expect(screen.getByText("할 일이 없습니다.")).toBeInTheDocument()
+  })
+
+  it("14. '완료' 필터 선택 중 항목을 미완료로 변경하면 목록에서 사라진다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.type(screen.getByLabelText("새 할 일"), "빨래 개기{Enter}")
+    await user.click(screen.getByRole("checkbox", { name: "완료로 표시" }))
+    await user.click(screen.getByRole("button", { name: "완료" }))
+
+    expect(screen.getByText("빨래 개기")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("checkbox", { name: "완료 취소" }))
+
+    await waitFor(() =>
+      expect(screen.queryByText("빨래 개기")).not.toBeInTheDocument()
+    )
+    expect(screen.getByText("할 일이 없습니다.")).toBeInTheDocument()
+  })
+
+  it("15. 현재 선택된 필터 버튼에 active 스타일(aria-pressed)이 적용된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    // 기본값: '전체'가 활성 상태
+    expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    expect(screen.getByRole("button", { name: "진행중" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    )
+    expect(screen.getByRole("button", { name: "완료" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    )
+
+    await user.click(screen.getByRole("button", { name: "완료" }))
+
+    expect(screen.getByRole("button", { name: "완료" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    )
+    expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
+      "aria-pressed",
+      "false"
+    )
   })
 })

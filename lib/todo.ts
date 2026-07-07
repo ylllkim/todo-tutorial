@@ -48,3 +48,25 @@ export function selectCompleted(todos: Todo[]): Todo[] {
     .filter((todo) => todo.completed)
     .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
 }
+
+export type Filter = "all" | "active" | "completed"
+
+export const FILTERS: Filter[] = ["all", "active", "completed"]
+
+export const FILTER_LABELS: Record<Filter, string> = {
+  all: "전체",
+  active: "진행중",
+  completed: "완료",
+}
+
+export function selectByFilter(todos: Todo[], filter: Filter): Todo[] {
+  switch (filter) {
+    case "active":
+      return selectActive(todos)
+    case "completed":
+      return selectCompleted(todos)
+    case "all":
+    default:
+      return [...todos].sort((a, b) => b.createdAt - a.createdAt)
+  }
+}
