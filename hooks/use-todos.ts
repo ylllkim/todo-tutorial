@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react"
 
 import { createTodo, toggleTodo, type Priority, type Todo } from "@/lib/todo"
 
-const STORAGE_KEY = "todo-tutorial:todos"
+export const STORAGE_KEY = "todo-tutorial:todos"
 
 type Listener = () => void
 

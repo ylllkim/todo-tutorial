@@ -111,4 +111,50 @@ describe("TodoApp", () => {
 
     expect(await screen.findByText("우유 사기")).toBeInTheDocument()
   })
+
+  it("7. 우선순위를 '높음'으로 선택해서 추가하면 목록에 해당 배지가 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.click(screen.getByRole("combobox", { name: "우선순위 선택" }))
+    await user.click(await screen.findByRole("option", { name: "높음" }))
+    await user.type(screen.getByLabelText("새 할 일"), "긴급 회의{Enter}")
+
+    // 우선순위 선택 트리거에도 같은 라벨이 표시되므로, 방금 추가된 항목의
+    // <li>로 범위를 좁혀서 배지 텍스트를 확인한다.
+    const listItem = screen.getByText("긴급 회의").closest("li")
+    expect(listItem).not.toBeNull()
+    expect(within(listItem as HTMLElement).getByText("높음")).toBeInTheDocument()
+  })
+
+  it("8. 우선순위를 따로 선택하지 않고 추가하면 기본값 '보통' 배지가 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.type(screen.getByLabelText("새 할 일"), "문서 정리{Enter}")
+
+    const listItem = screen.getByText("문서 정리").closest("li")
+    expect(listItem).not.toBeNull()
+    expect(within(listItem as HTMLElement).getByText("보통")).toBeInTheDocument()
+  })
+
+  it("9. 우선순위 필드가 없는 이전 형식의 저장 데이터는 '보통'으로 보정되어 표시된다", async () => {
+    const { STORAGE_KEY } = await import("@/hooks/use-todos")
+    const legacyTodo = {
+      id: "legacy-1",
+      text: "레거시 항목",
+      completed: false,
+      createdAt: Date.now(),
+      completedAt: null,
+      // priority 필드 없음 (우선순위 기능 도입 이전에 저장된 데이터를 흉내낸다)
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([legacyTodo]))
+
+    await renderApp()
+
+    const itemText = await screen.findByText("레거시 항목")
+    const listItem = itemText.closest("li")
+    expect(listItem).not.toBeNull()
+    expect(within(listItem as HTMLElement).getByText("보통")).toBeInTheDocument()
+  })
 })
