@@ -4,10 +4,12 @@ import { useRef, useState, type KeyboardEvent } from "react"
 import { TrashIcon } from "@phosphor-icons/react"
 
 import { cn } from "@/lib/utils"
-import type { Todo } from "@/lib/todo"
+import { PRIORITY_LABELS, type Priority, type Todo } from "@/lib/todo"
+import { Badge, type badgeVariants } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
+import type { VariantProps } from "class-variance-authority"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +21,15 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+
+const PRIORITY_BADGE_VARIANT: Record<
+  Priority,
+  VariantProps<typeof badgeVariants>["variant"]
+> = {
+  high: "destructive",
+  medium: "default",
+  low: "secondary",
+}
 
 interface TodoItemProps {
   todo: Todo
@@ -67,6 +78,10 @@ export function TodoItem({ todo, onToggle, onEdit, onRemove }: TodoItemProps) {
         onCheckedChange={() => onToggle(todo.id)}
         aria-label={todo.completed ? "완료 취소" : "완료로 표시"}
       />
+
+      <Badge variant={PRIORITY_BADGE_VARIANT[todo.priority]} className="shrink-0">
+        {PRIORITY_LABELS[todo.priority]}
+      </Badge>
 
       {editing ? (
         <Input

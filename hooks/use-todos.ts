@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react"
 
-import { createTodo, toggleTodo, type Todo } from "@/lib/todo"
+import { createTodo, toggleTodo, type Priority, type Todo } from "@/lib/todo"
 
 const STORAGE_KEY = "todo-tutorial:todos"
 
@@ -32,6 +32,15 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener)
 }
 
+// priority가 추가되기 전에 저장된 항목과의 호환을 위해 누락된 값을 보정한다.
+function normalize(raw: unknown): Todo[] {
+  if (!Array.isArray(raw)) return []
+  return raw.map((item) => ({
+    ...(item as Todo),
+    priority: (item as Todo).priority ?? "medium",
+  }))
+}
+
 // 클라이언트에서만 호출된다 (SSR은 getServerSnapshot을 사용).
 // 최초 호출 시 1회만 localStorage를 읽어 스토어를 하이드레이션한다.
 function getSnapshot() {
@@ -39,7 +48,7 @@ function getSnapshot() {
     hydrated = true
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) todos = JSON.parse(raw) as Todo[]
+      if (raw) todos = normalize(JSON.parse(raw))
     } catch {
       // 손상된 JSON은 무시하고 빈 목록으로 시작한다.
     }
@@ -54,10 +63,10 @@ function getServerSnapshot() {
 export function useTodos() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
-  const add = useCallback((text: string) => {
+  const add = useCallback((text: string, priority: Priority = "medium") => {
     const trimmed = text.trim()
     if (!trimmed) return
-    todos = [createTodo(trimmed), ...todos]
+    todos = [createTodo(trimmed, priority), ...todos]
     persist()
     emit()
   }, [])

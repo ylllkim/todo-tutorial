@@ -1,16 +1,28 @@
+export type Priority = "high" | "medium" | "low"
+
+export const PRIORITIES: Priority[] = ["high", "medium", "low"]
+
+export const PRIORITY_LABELS: Record<Priority, string> = {
+  high: "높음",
+  medium: "보통",
+  low: "낮음",
+}
+
 export interface Todo {
   id: string
   text: string
   completed: boolean
+  priority: Priority
   createdAt: number
   completedAt: number | null
 }
 
-export function createTodo(text: string): Todo {
+export function createTodo(text: string, priority: Priority = "medium"): Todo {
   return {
     id: crypto.randomUUID(),
     text,
     completed: false,
+    priority,
     createdAt: Date.now(),
     completedAt: null,
   }
