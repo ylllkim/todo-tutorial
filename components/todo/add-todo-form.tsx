@@ -3,6 +3,7 @@
 import { useId, useState, type FormEvent } from "react"
 
 import { PRIORITIES, PRIORITY_LABELS, type Priority } from "@/lib/todo"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -53,6 +54,9 @@ export function AddTodoForm({ onAdd }: AddTodoFormProps) {
           ))}
         </SelectContent>
       </Select>
+      <Button type="submit" size="sm">
+        입력
+      </Button>
     </form>
   )
 }

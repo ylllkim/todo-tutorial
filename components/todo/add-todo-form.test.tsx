@@ -40,4 +40,27 @@ describe("AddTodoForm", () => {
 
     expect(onAdd).toHaveBeenCalledWith("중요한 일", "high")
   })
+
+  it("텍스트를 입력하고 '입력' 버튼을 클릭하면 onAdd를 호출하고 입력창을 비운다", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<AddTodoForm onAdd={onAdd} />)
+
+    const input = screen.getByLabelText("새 할 일")
+    await user.type(input, "빨래 널기")
+    await user.click(screen.getByRole("button", { name: "입력" }))
+
+    expect(onAdd).toHaveBeenCalledWith("빨래 널기", "medium")
+    expect(input).toHaveValue("")
+  })
+
+  it("빈 입력 상태에서 '입력' 버튼을 클릭해도 onAdd를 호출하지 않는다", async () => {
+    const user = userEvent.setup()
+    const onAdd = vi.fn()
+    render(<AddTodoForm onAdd={onAdd} />)
+
+    await user.click(screen.getByRole("button", { name: "입력" }))
+
+    expect(onAdd).not.toHaveBeenCalled()
+  })
 })

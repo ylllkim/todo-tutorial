@@ -99,6 +99,7 @@ export function TodoItem({ todo, onToggle, onEdit, onRemove }: TodoItemProps) {
           onDoubleClick={startEditing}
           className={cn(
             "flex-1 cursor-text truncate text-sm",
+            todo.priority === "high" && "font-bold",
             todo.completed && "text-muted-foreground line-through"
           )}
         >

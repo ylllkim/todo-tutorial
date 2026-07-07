@@ -34,3 +34,34 @@ describe("TodoItem 우선순위 표시", () => {
     expect(screen.getByText(label)).toBeInTheDocument()
   })
 })
+
+describe("TodoItem 높음 우선순위 강조", () => {
+  it("priority가 high면 할 일 텍스트가 bold 처리된다", () => {
+    render(
+      <TodoItem
+        todo={makeTodo({ priority: "high", text: "중요한 일" })}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText("중요한 일")).toHaveClass("font-bold")
+  })
+
+  it.each(["medium", "low"] as const)(
+    "priority가 %s면 할 일 텍스트는 bold 처리되지 않는다",
+    (priority) => {
+      render(
+        <TodoItem
+          todo={makeTodo({ priority, text: "일반 일정" })}
+          onToggle={vi.fn()}
+          onEdit={vi.fn()}
+          onRemove={vi.fn()}
+        />
+      )
+
+      expect(screen.getByText("일반 일정")).not.toHaveClass("font-bold")
+    }
+  )
+})
