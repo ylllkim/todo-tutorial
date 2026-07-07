@@ -47,7 +47,8 @@ function ThemeHotkey() {
         return
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // 브라우저 자동완성 등 일부 환경에서는 key가 없는 keydown 이벤트가 발생할 수 있다.
+      if (typeof event.key !== "string" || event.key.toLowerCase() !== "d") {
         return
       }
 
