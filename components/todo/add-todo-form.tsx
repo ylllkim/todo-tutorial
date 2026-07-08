@@ -14,19 +14,21 @@ import {
 } from "@/components/ui/select"
 
 interface AddTodoFormProps {
-  onAdd: (text: string, priority: Priority) => void
+  onAdd: (text: string, priority: Priority, dueDate: string | null) => void
 }
 
 export function AddTodoForm({ onAdd }: AddTodoFormProps) {
   const [value, setValue] = useState("")
   const [priority, setPriority] = useState<Priority>("medium")
+  const [dueDate, setDueDate] = useState("")
   const inputId = useId()
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!value.trim()) return
-    onAdd(value, priority)
+    onAdd(value, priority, dueDate || null)
     setValue("")
+    setDueDate("")
   }
 
   return (
@@ -38,6 +40,13 @@ export function AddTodoForm({ onAdd }: AddTodoFormProps) {
         placeholder="할 일을 입력하고 Enter를 누르세요"
         aria-label="새 할 일"
         className="flex-1"
+      />
+      <Input
+        type="date"
+        value={dueDate}
+        onChange={(e) => setDueDate(e.target.value)}
+        aria-label="마감일"
+        className="w-auto shrink-0"
       />
       <Select
         value={priority}

@@ -10,6 +10,7 @@ function makeTodo(overrides: Partial<Todo> = {}): Todo {
     text: "샘플 할 일",
     completed: false,
     priority: "medium",
+    dueDate: null,
     createdAt: Date.now(),
     completedAt: null,
     ...overrides,
@@ -64,4 +65,32 @@ describe("TodoItem 높음 우선순위 강조", () => {
       expect(screen.getByText("일반 일정")).not.toHaveClass("font-bold")
     }
   )
+})
+
+describe("TodoItem 마감일 표시", () => {
+  it("dueDate가 있으면 목록에 마감일이 표시된다", () => {
+    render(
+      <TodoItem
+        todo={makeTodo({ dueDate: "2026-08-01" })}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText("2026-08-01")).toBeInTheDocument()
+  })
+
+  it("dueDate가 없으면 마감일이 표시되지 않는다", () => {
+    render(
+      <TodoItem
+        todo={makeTodo({ dueDate: null })}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+
+    expect(screen.queryByText(/\d{4}-\d{2}-\d{2}/)).not.toBeInTheDocument()
+  })
 })

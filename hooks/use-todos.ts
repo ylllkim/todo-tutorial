@@ -32,12 +32,13 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener)
 }
 
-// priority가 추가되기 전에 저장된 항목과의 호환을 위해 누락된 값을 보정한다.
+// priority/dueDate가 추가되기 전에 저장된 항목과의 호환을 위해 누락된 값을 보정한다.
 function normalize(raw: unknown): Todo[] {
   if (!Array.isArray(raw)) return []
   return raw.map((item) => ({
     ...(item as Todo),
     priority: (item as Todo).priority ?? "medium",
+    dueDate: (item as Todo).dueDate ?? null,
   }))
 }
 
@@ -63,13 +64,16 @@ function getServerSnapshot() {
 export function useTodos() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
-  const add = useCallback((text: string, priority: Priority = "medium") => {
-    const trimmed = text.trim()
-    if (!trimmed) return
-    todos = [createTodo(trimmed, priority), ...todos]
-    persist()
-    emit()
-  }, [])
+  const add = useCallback(
+    (text: string, priority: Priority = "medium", dueDate: string | null = null) => {
+      const trimmed = text.trim()
+      if (!trimmed) return
+      todos = [createTodo(trimmed, priority, dueDate), ...todos]
+      persist()
+      emit()
+    },
+    []
+  )
 
   const toggle = useCallback((id: string) => {
     todos = todos.map((todo) => (todo.id === id ? toggleTodo(todo) : todo))

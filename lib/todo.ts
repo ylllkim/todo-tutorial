@@ -13,16 +13,22 @@ export interface Todo {
   text: string
   completed: boolean
   priority: Priority
+  dueDate: string | null
   createdAt: number
   completedAt: number | null
 }
 
-export function createTodo(text: string, priority: Priority = "medium"): Todo {
+export function createTodo(
+  text: string,
+  priority: Priority = "medium",
+  dueDate: string | null = null
+): Todo {
   return {
     id: crypto.randomUUID(),
     text,
     completed: false,
     priority,
+    dueDate,
     createdAt: Date.now(),
     completedAt: null,
   }

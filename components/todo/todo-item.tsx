@@ -83,6 +83,10 @@ export function TodoItem({ todo, onToggle, onEdit, onRemove }: TodoItemProps) {
         {PRIORITY_LABELS[todo.priority]}
       </Badge>
 
+      {todo.dueDate && (
+        <span className="shrink-0 text-xs text-muted-foreground">{todo.dueDate}</span>
+      )}
+
       {editing ? (
         <Input
           autoFocus
