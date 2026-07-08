@@ -33,7 +33,33 @@ bun run start      # 빌드 결과 실행
 bun run lint       # ESLint
 bun run typecheck  # tsc --noEmit
 bun run format     # Prettier 포맷팅
+bun run test       # Vitest 전체 실행
+bun run test:watch # Vitest watch 모드 (Red-Green 루프에 사용)
 ```
+
+## Todo 앱 기능
+
+- 할 일 추가 / 완료 토글 / 인라인 편집(더블클릭) / 삭제(확인 다이얼로그)
+- 우선순위(높음·보통·낮음) 지정 및 배지 표시
+- 마감일 지정(선택 사항)
+- 정렬: 생성일순 · 이름순 · 마감일순
+- 제목 검색
+- 카테고리 태그(업무·개인·쇼핑) 지정 및 카테고리별 필터
+- 완료 상태 필터(전체·진행중·완료)
+- 브라우저 `localStorage`에 자동 저장(새로고침 후에도 유지)
+
+## 프로젝트 구조
+
+```
+lib/todo.ts             # Todo 도메인 타입과 순수 함수(정렬·검색·필터 셀렉터)
+hooks/use-todos.ts       # localStorage 기반 상태 저장소 (useSyncExternalStore)
+components/todo/         # Todo 앱 UI 컴포넌트 (todo-app.tsx가 상태를 조합)
+components/ui/           # shadcn/ui 컴포넌트 (직접 수정하지 않음, 래퍼로 확장)
+```
+
+새 기능을 추가할 때는 `lib/todo.ts`에 순수 함수를 먼저 작성하고, 프레젠테이션
+컴포넌트로 노출한 뒤 `todo-app.tsx`에서 상태와 조합하는 패턴을 따릅니다. 테스트는
+같은 디렉토리에 `*.test.ts(x)`로 위치하며, Red-Green-Refactor 순서로 작성합니다.
 
 ## 챕터별 시작 브랜치
 
