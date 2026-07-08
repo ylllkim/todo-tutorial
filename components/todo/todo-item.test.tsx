@@ -11,6 +11,7 @@ function makeTodo(overrides: Partial<Todo> = {}): Todo {
     completed: false,
     priority: "medium",
     dueDate: null,
+    category: null,
     createdAt: Date.now(),
     completedAt: null,
     ...overrides,
@@ -92,5 +93,35 @@ describe("TodoItem 마감일 표시", () => {
     )
 
     expect(screen.queryByText(/\d{4}-\d{2}-\d{2}/)).not.toBeInTheDocument()
+  })
+})
+
+describe("TodoItem 카테고리 표시", () => {
+  it("category가 있으면 목록에 카테고리 배지가 표시된다", () => {
+    render(
+      <TodoItem
+        todo={makeTodo({ category: "work" })}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+
+    expect(screen.getByText("업무")).toBeInTheDocument()
+  })
+
+  it("category가 없으면 카테고리 배지가 표시되지 않는다", () => {
+    render(
+      <TodoItem
+        todo={makeTodo({ category: null })}
+        onToggle={vi.fn()}
+        onEdit={vi.fn()}
+        onRemove={vi.fn()}
+      />
+    )
+
+    expect(screen.queryByText("업무")).not.toBeInTheDocument()
+    expect(screen.queryByText("개인")).not.toBeInTheDocument()
+    expect(screen.queryByText("쇼핑")).not.toBeInTheDocument()
   })
 })

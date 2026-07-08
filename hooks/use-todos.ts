@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react"
 
-import { createTodo, toggleTodo, type Priority, type Todo } from "@/lib/todo"
+import { createTodo, toggleTodo, type Category, type Priority, type Todo } from "@/lib/todo"
 
 export const STORAGE_KEY = "todo-tutorial:todos"
 
@@ -32,13 +32,14 @@ function subscribe(listener: Listener) {
   return () => listeners.delete(listener)
 }
 
-// priority/dueDate가 추가되기 전에 저장된 항목과의 호환을 위해 누락된 값을 보정한다.
+// priority/dueDate/category가 추가되기 전에 저장된 항목과의 호환을 위해 누락된 값을 보정한다.
 function normalize(raw: unknown): Todo[] {
   if (!Array.isArray(raw)) return []
   return raw.map((item) => ({
     ...(item as Todo),
     priority: (item as Todo).priority ?? "medium",
     dueDate: (item as Todo).dueDate ?? null,
+    category: (item as Todo).category ?? null,
   }))
 }
 
@@ -65,10 +66,15 @@ export function useTodos() {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 
   const add = useCallback(
-    (text: string, priority: Priority = "medium", dueDate: string | null = null) => {
+    (
+      text: string,
+      priority: Priority = "medium",
+      dueDate: string | null = null,
+      category: Category | null = null
+    ) => {
       const trimmed = text.trim()
       if (!trimmed) return
-      todos = [createTodo(trimmed, priority, dueDate), ...todos]
+      todos = [createTodo(trimmed, priority, dueDate, category), ...todos]
       persist()
       emit()
     },

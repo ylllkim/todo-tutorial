@@ -9,6 +9,7 @@ function makeTodo(overrides: Partial<Todo> = {}): Todo {
     completed: false,
     priority: "medium",
     dueDate: null,
+    category: null,
     createdAt: Date.now(),
     completedAt: null,
     ...overrides,

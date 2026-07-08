@@ -8,12 +8,23 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
   low: "낮음",
 }
 
+export type Category = "work" | "personal" | "shopping"
+
+export const CATEGORIES: Category[] = ["work", "personal", "shopping"]
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  work: "업무",
+  personal: "개인",
+  shopping: "쇼핑",
+}
+
 export interface Todo {
   id: string
   text: string
   completed: boolean
   priority: Priority
   dueDate: string | null
+  category: Category | null
   createdAt: number
   completedAt: number | null
 }
@@ -21,7 +32,8 @@ export interface Todo {
 export function createTodo(
   text: string,
   priority: Priority = "medium",
-  dueDate: string | null = null
+  dueDate: string | null = null,
+  category: Category | null = null
 ): Todo {
   return {
     id: crypto.randomUUID(),
@@ -29,6 +41,7 @@ export function createTodo(
     completed: false,
     priority,
     dueDate,
+    category,
     createdAt: Date.now(),
     completedAt: null,
   }

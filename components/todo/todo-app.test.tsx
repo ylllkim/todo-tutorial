@@ -324,4 +324,17 @@ describe("TodoApp", () => {
 
     expect(screen.getAllByRole("listitem")).toHaveLength(2)
   })
+
+  it("20. 카테고리를 '업무'로 선택해서 추가하면 목록에 해당 태그가 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.click(screen.getByRole("combobox", { name: "카테고리 선택" }))
+    await user.click(await screen.findByRole("option", { name: "업무" }))
+    await user.type(screen.getByLabelText("새 할 일"), "분기 보고서{Enter}")
+
+    const listItem = screen.getByText("분기 보고서").closest("li")
+    expect(listItem).not.toBeNull()
+    expect(within(listItem as HTMLElement).getByText("업무")).toBeInTheDocument()
+  })
 })

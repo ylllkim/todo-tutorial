@@ -4,7 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react"
 import { TrashIcon } from "@phosphor-icons/react"
 
 import { cn } from "@/lib/utils"
-import { PRIORITY_LABELS, type Priority, type Todo } from "@/lib/todo"
+import { CATEGORY_LABELS, PRIORITY_LABELS, type Priority, type Todo } from "@/lib/todo"
 import { Badge, type badgeVariants } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -85,6 +85,12 @@ export function TodoItem({ todo, onToggle, onEdit, onRemove }: TodoItemProps) {
 
       {todo.dueDate && (
         <span className="shrink-0 text-xs text-muted-foreground">{todo.dueDate}</span>
+      )}
+
+      {todo.category && (
+        <Badge variant="outline" className="shrink-0">
+          {CATEGORY_LABELS[todo.category]}
+        </Badge>
       )}
 
       {editing ? (

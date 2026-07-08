@@ -2,7 +2,14 @@
 
 import { useId, useState, type FormEvent } from "react"
 
-import { PRIORITIES, PRIORITY_LABELS, type Priority } from "@/lib/todo"
+import {
+  CATEGORIES,
+  CATEGORY_LABELS,
+  PRIORITIES,
+  PRIORITY_LABELS,
+  type Category,
+  type Priority,
+} from "@/lib/todo"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -13,22 +20,31 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 
+const NO_CATEGORY = "none"
+
 interface AddTodoFormProps {
-  onAdd: (text: string, priority: Priority, dueDate: string | null) => void
+  onAdd: (
+    text: string,
+    priority: Priority,
+    dueDate: string | null,
+    category: Category | null
+  ) => void
 }
 
 export function AddTodoForm({ onAdd }: AddTodoFormProps) {
   const [value, setValue] = useState("")
   const [priority, setPriority] = useState<Priority>("medium")
   const [dueDate, setDueDate] = useState("")
+  const [category, setCategory] = useState<Category | typeof NO_CATEGORY>(NO_CATEGORY)
   const inputId = useId()
 
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     if (!value.trim()) return
-    onAdd(value, priority, dueDate || null)
+    onAdd(value, priority, dueDate || null, category === NO_CATEGORY ? null : category)
     setValue("")
     setDueDate("")
+    setCategory(NO_CATEGORY)
   }
 
   return (
@@ -59,6 +75,22 @@ export function AddTodoForm({ onAdd }: AddTodoFormProps) {
           {PRIORITIES.map((option) => (
             <SelectItem key={option} value={option}>
               {PRIORITY_LABELS[option]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={category}
+        onValueChange={(next) => setCategory(next as Category | typeof NO_CATEGORY)}
+      >
+        <SelectTrigger aria-label="카테고리 선택" size="sm">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_CATEGORY}>없음</SelectItem>
+          {CATEGORIES.map((option) => (
+            <SelectItem key={option} value={option}>
+              {CATEGORY_LABELS[option]}
             </SelectItem>
           ))}
         </SelectContent>
