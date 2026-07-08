@@ -55,4 +55,36 @@ describe("selectBySort", () => {
       "첫번째",
     ])
   })
+
+  it("'마감일순'을 선택하면 마감일이 가까운 항목부터 표시된다", () => {
+    const todos = [
+      makeTodo({ text: "먼미래", dueDate: "2026-12-31" }),
+      makeTodo({ text: "가까운미래", dueDate: "2026-08-01" }),
+      makeTodo({ text: "중간", dueDate: "2026-10-15" }),
+    ]
+
+    const sorted = selectBySort(todos, "due")
+
+    expect(sorted.map((t) => t.text)).toEqual(["가까운미래", "중간", "먼미래"])
+  })
+
+  it("마감일이 없는 항목은 있는 항목 뒤에 표시된다", () => {
+    const todos = [
+      makeTodo({ text: "없음1", dueDate: null }),
+      makeTodo({ text: "있음1", dueDate: "2026-09-01" }),
+      makeTodo({ text: "없음2", dueDate: null }),
+      makeTodo({ text: "있음2", dueDate: "2026-07-01" }),
+      makeTodo({ text: "있음3", dueDate: "2026-08-01" }),
+    ]
+
+    const sorted = selectBySort(todos, "due")
+
+    expect(sorted.map((t) => t.text)).toEqual([
+      "있음2",
+      "있음3",
+      "있음1",
+      "없음1",
+      "없음2",
+    ])
+  })
 })

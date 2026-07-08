@@ -73,19 +73,27 @@ export function selectByFilter(todos: Todo[], filter: Filter): Todo[] {
   }
 }
 
-export type SortOption = "created" | "name"
+export type SortOption = "created" | "name" | "due"
 
-export const SORT_OPTIONS: SortOption[] = ["created", "name"]
+export const SORT_OPTIONS: SortOption[] = ["created", "name", "due"]
 
 export const SORT_LABELS: Record<SortOption, string> = {
   created: "생성일순",
   name: "이름순",
+  due: "마감일순",
 }
 
 export function selectBySort(todos: Todo[], sort: SortOption): Todo[] {
   switch (sort) {
     case "name":
       return [...todos].sort((a, b) => a.text.localeCompare(b.text, "ko"))
+    case "due": {
+      // 마감일이 있는 항목을 가까운 순으로 앞에, 없는 항목은 뒤에 그대로 이어붙인다.
+      const withDue = todos.filter((todo) => todo.dueDate !== null)
+      const withoutDue = todos.filter((todo) => todo.dueDate === null)
+      withDue.sort((a, b) => (a.dueDate as string).localeCompare(b.dueDate as string))
+      return [...withDue, ...withoutDue]
+    }
     case "created":
     default:
       return [...todos].sort((a, b) => b.createdAt - a.createdAt)
