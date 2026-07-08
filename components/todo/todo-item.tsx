@@ -6,7 +6,7 @@ import { TrashIcon } from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
 import { CATEGORY_LABELS, PRIORITY_LABELS, type Priority, type Todo } from "@/lib/todo"
 import { Badge, type badgeVariants } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { TodoButton } from "@/components/todo/todo-button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import type { VariantProps } from "class-variance-authority"
@@ -119,9 +119,9 @@ export function TodoItem({ todo, onToggle, onEdit, onRemove }: TodoItemProps) {
 
       <AlertDialog>
         <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="삭제">
+          <TodoButton variant="ghost" size="icon-sm" aria-label="삭제">
             <TrashIcon />
-          </Button>
+          </TodoButton>
         </AlertDialogTrigger>
         <AlertDialogContent>
           <AlertDialogHeader>

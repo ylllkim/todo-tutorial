@@ -10,7 +10,7 @@ import {
   type Category,
   type Priority,
 } from "@/lib/todo"
-import { Button } from "@/components/ui/button"
+import { TodoButton } from "@/components/todo/todo-button"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -95,9 +95,9 @@ export function AddTodoForm({ onAdd }: AddTodoFormProps) {
           ))}
         </SelectContent>
       </Select>
-      <Button type="submit" size="sm">
+      <TodoButton type="submit" size="sm">
         입력
-      </Button>
+      </TodoButton>
     </form>
   )
 }

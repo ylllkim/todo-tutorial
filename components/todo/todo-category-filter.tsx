@@ -3,7 +3,7 @@ import {
   CATEGORY_FILTER_LABELS,
   type CategoryFilter,
 } from "@/lib/todo"
-import { Button } from "@/components/ui/button"
+import { TodoButton } from "@/components/todo/todo-button"
 
 interface TodoCategoryFilterProps {
   value: CategoryFilter
@@ -14,7 +14,7 @@ export function TodoCategoryFilter({ value, onChange }: TodoCategoryFilterProps)
   return (
     <div role="group" aria-label="카테고리 필터" className="flex gap-2">
       {CATEGORY_FILTERS.map((filter) => (
-        <Button
+        <TodoButton
           key={filter}
           type="button"
           variant={value === filter ? "default" : "ghost"}
@@ -23,7 +23,7 @@ export function TodoCategoryFilter({ value, onChange }: TodoCategoryFilterProps)
           onClick={() => onChange(filter)}
         >
           {CATEGORY_FILTER_LABELS[filter]}
-        </Button>
+        </TodoButton>
       ))}
     </div>
   )

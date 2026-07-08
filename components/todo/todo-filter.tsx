@@ -1,5 +1,5 @@
 import { FILTERS, FILTER_LABELS, type Filter } from "@/lib/todo"
-import { Button } from "@/components/ui/button"
+import { TodoButton } from "@/components/todo/todo-button"
 
 interface TodoFilterProps {
   value: Filter
@@ -10,7 +10,7 @@ export function TodoFilter({ value, onChange }: TodoFilterProps) {
   return (
     <div role="group" aria-label="필터" className="flex gap-2">
       {FILTERS.map((filter) => (
-        <Button
+        <TodoButton
           key={filter}
           type="button"
           variant={value === filter ? "default" : "ghost"}
@@ -19,7 +19,7 @@ export function TodoFilter({ value, onChange }: TodoFilterProps) {
           onClick={() => onChange(filter)}
         >
           {FILTER_LABELS[filter]}
-        </Button>
+        </TodoButton>
       ))}
     </div>
   )
