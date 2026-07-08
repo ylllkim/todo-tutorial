@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { selectBySearch, selectBySort, type Todo } from "@/lib/todo"
+import { selectByCategory, selectBySearch, selectBySort, type Todo } from "@/lib/todo"
 
 function makeTodo(overrides: Partial<Todo> = {}): Todo {
   return {
@@ -108,5 +108,30 @@ describe("selectBySearch", () => {
 
     expect(selectBySearch(todos, "")).toHaveLength(2)
     expect(selectBySearch(todos, "   ")).toHaveLength(2)
+  })
+})
+
+describe("selectByCategory", () => {
+  it("특정 카테고리를 선택하면 해당 카테고리 항목만 반환한다", () => {
+    const todos = [
+      makeTodo({ text: "보고서", category: "work" }),
+      makeTodo({ text: "장보기", category: "shopping" }),
+      makeTodo({ text: "회의 준비", category: "work" }),
+      makeTodo({ text: "약속", category: "personal" }),
+    ]
+
+    const result = selectByCategory(todos, "work")
+
+    expect(result.map((t) => t.text)).toEqual(["보고서", "회의 준비"])
+  })
+
+  it("'전체'를 선택하면 카테고리와 상관없이 전체 목록을 반환한다", () => {
+    const todos = [
+      makeTodo({ category: "work" }),
+      makeTodo({ category: null }),
+      makeTodo({ category: "shopping" }),
+    ]
+
+    expect(selectByCategory(todos, "all")).toHaveLength(3)
   })
 })

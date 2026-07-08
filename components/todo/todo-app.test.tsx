@@ -142,7 +142,8 @@ describe("TodoApp", () => {
       await user.click(within(item).getByRole("checkbox", { name: "완료로 표시" }))
     }
 
-    await user.click(screen.getByRole("button", { name: "전체" }))
+    const filterGroup = screen.getByRole("group", { name: "필터" })
+    await user.click(within(filterGroup).getByRole("button", { name: "전체" }))
 
     expect(screen.getAllByRole("listitem")).toHaveLength(5)
   })
@@ -226,27 +227,29 @@ describe("TodoApp", () => {
     const user = userEvent.setup()
     await renderApp()
 
+    const filterGroup = screen.getByRole("group", { name: "필터" })
+
     // 기본값: '전체'가 활성 상태
-    expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
+    expect(within(filterGroup).getByRole("button", { name: "전체" })).toHaveAttribute(
       "aria-pressed",
       "true"
     )
-    expect(screen.getByRole("button", { name: "진행중" })).toHaveAttribute(
+    expect(within(filterGroup).getByRole("button", { name: "진행중" })).toHaveAttribute(
       "aria-pressed",
       "false"
     )
-    expect(screen.getByRole("button", { name: "완료" })).toHaveAttribute(
+    expect(within(filterGroup).getByRole("button", { name: "완료" })).toHaveAttribute(
       "aria-pressed",
       "false"
     )
 
-    await user.click(screen.getByRole("button", { name: "완료" }))
+    await user.click(within(filterGroup).getByRole("button", { name: "완료" }))
 
-    expect(screen.getByRole("button", { name: "완료" })).toHaveAttribute(
+    expect(within(filterGroup).getByRole("button", { name: "완료" })).toHaveAttribute(
       "aria-pressed",
       "true"
     )
-    expect(screen.getByRole("button", { name: "전체" })).toHaveAttribute(
+    expect(within(filterGroup).getByRole("button", { name: "전체" })).toHaveAttribute(
       "aria-pressed",
       "false"
     )
@@ -336,5 +339,42 @@ describe("TodoApp", () => {
     const listItem = screen.getByText("분기 보고서").closest("li")
     expect(listItem).not.toBeNull()
     expect(within(listItem as HTMLElement).getByText("업무")).toBeInTheDocument()
+  })
+
+  it("21. '업무' 카테고리 필터를 선택하면 업무 태그 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.click(screen.getByRole("combobox", { name: "카테고리 선택" }))
+    await user.click(await screen.findByRole("option", { name: "업무" }))
+    await user.type(screen.getByLabelText("새 할 일"), "보고서 작성{Enter}")
+
+    await user.type(screen.getByLabelText("새 할 일"), "장보기{Enter}")
+
+    const categoryGroup = screen.getByRole("group", { name: "카테고리 필터" })
+    await user.click(within(categoryGroup).getByRole("button", { name: "업무" }))
+
+    const items = screen.getAllByRole("listitem")
+    expect(items).toHaveLength(1)
+    expect(screen.getByText("보고서 작성")).toBeInTheDocument()
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument()
+  })
+
+  it("22. 카테고리 필터에서 '전체'를 선택하면 필터가 해제되고 전체 목록이 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    await user.click(screen.getByRole("combobox", { name: "카테고리 선택" }))
+    await user.click(await screen.findByRole("option", { name: "업무" }))
+    await user.type(screen.getByLabelText("새 할 일"), "보고서 작성{Enter}")
+
+    await user.type(screen.getByLabelText("새 할 일"), "장보기{Enter}")
+
+    const categoryGroup = screen.getByRole("group", { name: "카테고리 필터" })
+    await user.click(within(categoryGroup).getByRole("button", { name: "업무" }))
+    expect(screen.getAllByRole("listitem")).toHaveLength(1)
+
+    await user.click(within(categoryGroup).getByRole("button", { name: "전체" }))
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
   })
 })

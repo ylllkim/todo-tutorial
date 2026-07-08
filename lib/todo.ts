@@ -119,3 +119,20 @@ export function selectBySearch(todos: Todo[], query: string): Todo[] {
   const lower = trimmed.toLowerCase()
   return todos.filter((todo) => todo.text.toLowerCase().includes(lower))
 }
+
+export type CategoryFilter = "all" | Category
+
+export const CATEGORY_FILTERS: CategoryFilter[] = ["all", ...CATEGORIES]
+
+export const CATEGORY_FILTER_LABELS: Record<CategoryFilter, string> = {
+  all: "전체",
+  ...CATEGORY_LABELS,
+}
+
+export function selectByCategory(
+  todos: Todo[],
+  categoryFilter: CategoryFilter
+): Todo[] {
+  if (categoryFilter === "all") return todos
+  return todos.filter((todo) => todo.category === categoryFilter)
+}
