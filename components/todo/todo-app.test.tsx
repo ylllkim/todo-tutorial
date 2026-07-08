@@ -251,4 +251,41 @@ describe("TodoApp", () => {
       "false"
     )
   })
+
+  it("16. 정렬을 '이름순'으로 선택하면 할 일이 가나다순으로 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["다람쥐", "가방", "마늘", "나비", "라면"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+
+    await user.click(screen.getByRole("combobox", { name: "정렬 선택" }))
+    await user.click(await screen.findByRole("option", { name: "이름순" }))
+
+    const order = screen.getAllByRole("listitem").map((item) => item.textContent)
+    expect(order[0]).toContain("가방")
+    expect(order[1]).toContain("나비")
+    expect(order[2]).toContain("다람쥐")
+    expect(order[3]).toContain("라면")
+    expect(order[4]).toContain("마늘")
+  })
+
+  it("17. 정렬을 '생성일순'으로 선택하면 최신 항목이 먼저 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["할일1", "할일2", "할일3", "할일4", "할일5"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+
+    await user.click(screen.getByRole("combobox", { name: "정렬 선택" }))
+    await user.click(await screen.findByRole("option", { name: "생성일순" }))
+
+    const order = screen.getAllByRole("listitem").map((item) => item.textContent)
+    expect(order[0]).toContain("할일5")
+    expect(order[4]).toContain("할일1")
+  })
 })

@@ -44,15 +44,11 @@ export function toggleTodo(todo: Todo): Todo {
 }
 
 export function selectActive(todos: Todo[]): Todo[] {
-  return todos
-    .filter((todo) => !todo.completed)
-    .sort((a, b) => b.createdAt - a.createdAt)
+  return todos.filter((todo) => !todo.completed)
 }
 
 export function selectCompleted(todos: Todo[]): Todo[] {
-  return todos
-    .filter((todo) => todo.completed)
-    .sort((a, b) => (b.completedAt ?? 0) - (a.completedAt ?? 0))
+  return todos.filter((todo) => todo.completed)
 }
 
 export type Filter = "all" | "active" | "completed"
@@ -72,6 +68,25 @@ export function selectByFilter(todos: Todo[], filter: Filter): Todo[] {
     case "completed":
       return selectCompleted(todos)
     case "all":
+    default:
+      return [...todos]
+  }
+}
+
+export type SortOption = "created" | "name"
+
+export const SORT_OPTIONS: SortOption[] = ["created", "name"]
+
+export const SORT_LABELS: Record<SortOption, string> = {
+  created: "생성일순",
+  name: "이름순",
+}
+
+export function selectBySort(todos: Todo[], sort: SortOption): Todo[] {
+  switch (sort) {
+    case "name":
+      return [...todos].sort((a, b) => a.text.localeCompare(b.text, "ko"))
+    case "created":
     default:
       return [...todos].sort((a, b) => b.createdAt - a.createdAt)
   }
