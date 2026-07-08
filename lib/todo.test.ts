@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { selectBySort, type Todo } from "@/lib/todo"
+import { selectBySearch, selectBySort, type Todo } from "@/lib/todo"
 
 function makeTodo(overrides: Partial<Todo> = {}): Todo {
   return {
@@ -86,5 +86,26 @@ describe("selectBySort", () => {
       "없음1",
       "없음2",
     ])
+  })
+})
+
+describe("selectBySearch", () => {
+  it("검색어가 포함된 항목만 반환한다", () => {
+    const todos = [
+      makeTodo({ text: "오후 3시 회의" }),
+      makeTodo({ text: "장보기" }),
+      makeTodo({ text: "팀 회의 준비" }),
+    ]
+
+    const result = selectBySearch(todos, "회의")
+
+    expect(result.map((t) => t.text)).toEqual(["오후 3시 회의", "팀 회의 준비"])
+  })
+
+  it("검색어가 비어 있으면(공백 포함) 전체 목록을 반환한다", () => {
+    const todos = [makeTodo({ text: "장보기" }), makeTodo({ text: "회의" })]
+
+    expect(selectBySearch(todos, "")).toHaveLength(2)
+    expect(selectBySearch(todos, "   ")).toHaveLength(2)
   })
 })

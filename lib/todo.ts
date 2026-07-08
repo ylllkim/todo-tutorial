@@ -99,3 +99,10 @@ export function selectBySort(todos: Todo[], sort: SortOption): Todo[] {
       return [...todos].sort((a, b) => b.createdAt - a.createdAt)
   }
 }
+
+export function selectBySearch(todos: Todo[], query: string): Todo[] {
+  const trimmed = query.trim()
+  if (!trimmed) return todos
+  const lower = trimmed.toLowerCase()
+  return todos.filter((todo) => todo.text.toLowerCase().includes(lower))
+}

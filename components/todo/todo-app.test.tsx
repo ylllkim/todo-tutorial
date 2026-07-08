@@ -288,4 +288,40 @@ describe("TodoApp", () => {
     expect(order[0]).toContain("할일5")
     expect(order[4]).toContain("할일1")
   })
+
+  it("18. '회의'를 검색하면 '회의'가 포함된 항목만 표시된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["오후 회의", "장보기", "팀 회의 준비", "운동하기"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+
+    await user.type(screen.getByLabelText("검색"), "회의")
+
+    const items = screen.getAllByRole("listitem")
+    expect(items).toHaveLength(2)
+    expect(screen.getByText("오후 회의")).toBeInTheDocument()
+    expect(screen.getByText("팀 회의 준비")).toBeInTheDocument()
+    expect(screen.queryByText("장보기")).not.toBeInTheDocument()
+  })
+
+  it("19. 검색어를 지우면 전체 목록이 복원된다", async () => {
+    const user = userEvent.setup()
+    await renderApp()
+
+    const texts = ["오후 회의", "장보기"]
+    for (const text of texts) {
+      await user.type(screen.getByLabelText("새 할 일"), `${text}{Enter}`)
+    }
+
+    const searchInput = screen.getByLabelText("검색")
+    await user.type(searchInput, "회의")
+    expect(screen.getAllByRole("listitem")).toHaveLength(1)
+
+    await user.clear(searchInput)
+
+    expect(screen.getAllByRole("listitem")).toHaveLength(2)
+  })
 })
