@@ -15,9 +15,9 @@ const fontMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "todo",
+  title: "feedme",
   description:
-    "Claude Code Playbook 강의 실습용 Next.js · shadcn/ui Todo 앱 저장소.",
+    "Next.js와 shadcn/ui로 만드는 Todo 앱 실습 저장소로, 할 일 추가·편집·삭제와 우선순위·마감일·카테고리 관리 기능을 제공합니다.",
 }
 
 export default function RootLayout({
