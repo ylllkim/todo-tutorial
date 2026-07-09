@@ -2,11 +2,6 @@
 
 [Claude Code Playbook](https://docs.claude-hunt.com) 강의의 실습용 저장소입니다. Next.js 와 shadcn/ui 로 시작하는 작은 Todo 앱을 단계별로 발전시키며 Claude Code 사용법을 익힙니다.
 
-## 관련 링크
-
-- 강의 본문: https://docs.claude-hunt.com
-- 수강생 결과물 공유: https://claude-hunt.com
-
 ## 기술 스택
 
 - Next.js 16 (App Router, Turbopack)
@@ -61,14 +56,6 @@ components/ui/           # shadcn/ui 컴포넌트 (직접 수정하지 않음, �
 컴포넌트로 노출한 뒤 `todo-app.tsx`에서 상태와 조합하는 패턴을 따릅니다. 테스트는
 같은 디렉토리에 `*.test.ts(x)`로 위치하며, Red-Green-Refactor 순서로 작성합니다.
 
-## 챕터별 시작 브랜치
-
-각 레슨은 시작 시점의 코드 상태를 브랜치로 제공합니다. 레슨 본문에서 안내하는 브랜치로 전환한 뒤 따라가시면 됩니다.
-
-```shell
-git checkout ch02-03
-```
-
 ## 컴포넌트 추가
 
 shadcn/ui 컴포넌트는 다음과 같이 추가합니다.
@@ -88,3 +75,16 @@ import { Button } from "@/components/ui/button";
 ## Contributors
 
 - 토이크레인 - Frontend Developer
+
+## 관련 링크
+
+- 강의 본문: https://docs.claude-hunt.com
+- 수강생 결과물 공유: https://claude-hunt.com
+
+## 챕터별 시작 브랜치
+
+각 레슨은 시작 시점의 코드 상태를 브랜치로 제공합니다. 레슨 본문에서 안내하는 브랜치로 전환한 뒤 따라가시면 됩니다.
+
+```shell
+git checkout ch02-03
+```
