@@ -13,7 +13,7 @@ export default function Page() {
               sparklesCount={5}
             >
               <span className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 bg-clip-text text-transparent">
-                Todo Tutorial
+                Your Friendly Todo Space
               </span>
             </SparklesText>
           </h1>
